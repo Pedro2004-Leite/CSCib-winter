@@ -1,0 +1,172 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{upquote}
+\emergencystretch=3em
+
+\title{L10 Checklist: real-time LQG}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{1. Bring}
+
+\begin{enumerate}[label=$\square$, leftmargin=1.5em]
+  \item \texttt{l10\_rt.slx} (the finished model, with the \emph{Analog Input}/\emph{Analog Output} blocks already in place), \texttt{l10\_run.m} and the identified model \texttt{final.mat} (only $A,B,C,D$ are read), \textbf{all in the same folder} (\texttt{L10.zip}).
+  \item This document and the base model figures (last pages).
+\end{enumerate}
+
+\section*{2. Prepare the PC}
+
+\begin{enumerate}[label=$\square$, leftmargin=1.5em]
+  \item MATLAB \textbf{R2026a}. Create the working folder on the Desktop, for example \texttt{GroupXX\_L10}, and copy the three files into it.
+  \item \texttt{cd} into that folder and confirm with \texttt{pwd}.
+  \item Check that the model file loads:
+\begin{verbatim}
+load('final.mat'); size(A)      % must give 5 5
+\end{verbatim}
+  \item \texttt{Ts}, \texttt{Kp}, \texttt{Ke} and \texttt{af} are written at the top of \texttt{l10\_run.m} ($0.02$, $-32.99$, $3.9675$, $0.8$); check them against your notes.
+\end{enumerate}
+
+\section*{3. Open the Simulink model}
+
+\begin{enumerate}[label=$\square$, leftmargin=1.5em]
+  \item Open \texttt{l10\_rt.slx} (saved in R2026a, already configured). Press \texttt{Ctrl+D} (\emph{Update Diagram}): it must give no errors.
+  \item Open \texttt{Plant} and check the three I/O blocks: board \textbf{National Instruments PCI-6221}, channels 1 (D/A), 1 (potentiometer) and 2 (strain gauge), sample time \texttt{Ts}, \textbf{D/A initial and final value exactly 0}. If the board is not listed, replace each block with the one from \emph{Simulink Desktop Real-Time} in the Library Browser and set the same parameters.
+\end{enumerate}
+
+\paragraph{Only if the model is missing: build it by hand.}
+
+Save it as \texttt{l10\_rt}. Build \textbf{in this order}; each step says which figure (in the appendix) shows the blocks, their names and the wiring.
+The \textbf{variable} names must be exactly those in the table, because the script puts them in the workspace.
+The \emph{block} names are only labels, to help follow the figures.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Variable & Where it is used \\
+\midrule
+\texttt{A B C} & Gain blocks with \emph{Multiplication = Matrix(K*u)} \\
+\texttt{M K Nbar} & observer, state feedback and pre-filter (Figure 11 of the notes) \\
+\texttt{Ts} & Unit Delay, I/O and fixed step \\
+\texttt{Kp Ke} & sensor gains [deg/V] \\
+\texttt{af} & output low-pass $(1-af)/(1-af\,z^{-1})$ \\
+\texttt{r\_amp r\_freq} & Signal Generator, \textbf{square} wave (Hertz) \\
+\texttt{T\_stop} & model Stop time \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[label=$\square$, leftmargin=1.5em]
+  \item \textbf{\texttt{LQG} subsystem} (Figure~\ref{fig:lqg}): the current observer and the feedback gain.
+  Create a \emph{Subsystem}, name it \texttt{LQG}, open it and delete the \texttt{In1} and \texttt{Out1} it comes with.
+  Add the 15 blocks of the table below the figure and wire them as in the figure.
+  Flipping the \texttt{A} and \texttt{K} gain blocks (\texttt{Ctrl+I}) gives the look of the figure, but it is only cosmetic.
+  The inputs of a Sum block follow the signs in its \texttt{Inputs} parameter, from top to bottom.
+  \item \textbf{\texttt{Plant} subsystem} (Figure~\ref{fig:plant}): the I/O blocks, the sensor gains, the initial zero and the low-pass.
+  Same procedure, name \texttt{Plant}, 16 blocks.
+  The I/O blocks are in \emph{Simulink Desktop Real-Time}; choose the board \textbf{National Instruments PCI-6221} (the one with the silver connector).
+  \textbf{D/A with initial and final value exactly 0.}
+  \item \textbf{Top level} (Figure~\ref{fig:top}): reference (Signal Generator, \textbf{square wave}), \texttt{LQG}, \texttt{Plant}, logging Mux, \texttt{dados} and Scope, wired as in the figure.
+  \item \textbf{Logging}: the Mux carries the columns, \textbf{in this order}, $u$ [V], $\theta_e$ [V], $\alpha_e$ [V] (the three the script reads), $r$, $y$ (the output the observer sees) and $\hat{x}$ (5 states); they all end up in \texttt{res.dados.signals.values}.
+  \item Check that there are no loose lines: \emph{Ctrl+D} (\emph{Update Diagram}) must give no errors.
+\end{enumerate}
+
+\paragraph{About the names.}
+The tables were generated automatically from the model saved in R2026a.
+The names and parameters of the I/O block (\emph{Analog Output}), of the \emph{Signal Generator} and of the \emph{Scope} are confirmed by \texttt{L02.slx}, saved in the lab in R2015a (\texttt{sldrtlib/Analog Output}, \texttt{DrvName}, \texttt{Channels}, \texttt{InitialValue}, \texttt{FinalValue}, ...).
+The remaining blocks are standard Simulink blocks; R2015a is not available here, so they were not checked in it.
+If a name does not show up, type it in the \emph{Library Browser} search box.
+
+\section*{4. Configure (as in L2)}
+
+The model comes with: fixed-step solver, step \texttt{Ts}, stop time \texttt{T\_stop}, system target file \texttt{sldrt.tlc} (Simulink Desktop Real-Time, R2026a). \texttt{l10\_run.m} runs it in \emph{Normal} mode, paced by the real-time kernel; no \emph{External} mode is needed. The steps below are only for a hand-built model.
+
+\begin{enumerate}[label=$\square$, leftmargin=1.5em]
+  \item \texttt{Ctrl+E} $\to$ \emph{Solver}: Type \emph{Fixed-step}, Solver \texttt{ode3}, Fixed-step size \texttt{Ts}, Stop time \texttt{T\_stop}.
+  \item \emph{Code Generation}: System target file \texttt{rtwin.tlc}.
+  \item \emph{Hardware Implementation}: Device vendor/type \texttt{Intel->x86/Pentium}.
+  \item \emph{External} mode (toolbar), and in \emph{Code $\to$ External Mode Control Panel $\to$ Signal \& Triggering} the duration equal to \texttt{T\_stop/Ts}$+1$ (1001 for 20 s).
+  \item Save. \textbf{Ask the staff to validate the diagram before running.}
+\end{enumerate}
+
+\section*{5. Run}
+
+\begin{enumerate}[label=$\square$, leftmargin=1.5em]
+  \item Open \texttt{l10\_run.m} and edit only the \emph{1. ESCOLHER} block.
+  First run: \texttt{R = 100}, \texttt{Rv = 1}, \texttt{w2 = 100}, \texttt{prefilter = true}, \texttt{r\_amp = 5}, \texttt{r\_freq = 0.2}, \texttt{T\_stop = 20}.
+  \item Hand on the switch. Run the script (\emph{Run}).
+  \item Watch the motor and the bar. If anything looks wrong, stop at once.
+  \item Check that \texttt{l10\_R100\_Rv1\_Qw100.mat} appeared in the folder and that the plot makes sense.
+  \item Note the conditions (date, time, $R$, $R_v$, $w_2$, pre-filter, $r_{amp}$) \textbf{in the notebook}. The comparison with the \texttt{l9\_lqg.m} simulation is done afterwards at home, with the saved \texttt{.mat} files.
+\end{enumerate}
+
+\textbf{Notes}
+\begin{itemize}[leftmargin=1.5em]
+  \item Do not use $r_{amp}$ below 5: the first $u$ is about $0.093\,r$ and the dead zone is 0.22~V.
+  \item To change the weights (L11): change \texttt{R}, \texttt{Rv} or \texttt{w2} and run again. The file name changes by itself; if it repeats, \texttt{\_2} is appended.
+  \item Without pre-filter: \texttt{prefilter = false}. \texttt{Nbar} becomes 1.
+  \item \textbf{There is no saturation in the model}: the only limit is the D/A one. Keep a hand on the amplifier switch and raise $r_{amp}$ only gradually.
+\end{itemize}
+
+\section*{6. At the end}
+
+\begin{enumerate}[label=$\square$, leftmargin=1.5em]
+  \item Copy the whole folder to the pen drive (the \texttt{.mat} files and the \texttt{.slx}) and delete it from the PC.
+\end{enumerate}
+
+\clearpage
+\section*{Appendix: blocks of the base model}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figs/l10_controlador.png}
+\caption{\texttt{LQG} subsystem (the controller of Figure 11 of the notes).
+Inputs: \texttt{r} (reference) and \texttt{y} (measured output).
+Outputs: \texttt{u} (command to the plant) and \texttt{xh} (estimated state, for logging only).
+Top: $u = \texttt{Nbar}\,r - K\hat{x}$ (\texttt{Nbar}, \texttt{Sum1}).
+Middle: prediction $\bar{x}(k+1) = A\hat{x}(k) + B u(k)$ (\texttt{B}, \texttt{A}, \texttt{Sum2}) and delay \texttt{z}.
+Bottom: correction $\hat{x} = \bar{x} + M(y - C\bar{x})$ (\texttt{C}, \texttt{Sum3}, \texttt{M}, \texttt{Sum4}) and feedback \texttt{K}.}
+\label{fig:lqg}
+\end{figure}
+\input{l10_lqg.tex}
+
+\bigskip
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figs/l10_planta.png}
+\caption{\texttt{Plant} subsystem.
+Input \texttt{u} goes to \texttt{DA motor}.
+The two A/D blocks (\texttt{AD potentiometer}, \texttt{AD strain gauge}) give the outputs \texttt{thetae} and \texttt{alphae} in volts.
+\texttt{Kp}, \texttt{Ke} and \texttt{Sum} give the tip angle $y_{raw} = K_p\theta_e + K_e\alpha_e$.
+\texttt{Sw}, \texttt{y0}, \texttt{first} and \texttt{one} hold the first sample of $y_{raw}$ (the switch changes by itself, never by hand); \texttt{Diff} subtracts it.
+\texttt{Low-pass} gives the output \texttt{y}: $(1-af)/(1-af\,z^{-1})$.}
+\label{fig:plant}
+\end{figure}
+\input{l10_planta.tex}
+
+\bigskip
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figs/l10_modelo.png}
+\caption{Top level.
+\texttt{Reference} (square wave of \texttt{r\_amp} degrees and \texttt{r\_freq} Hz) $\to$ \texttt{LQG} $\to$ \texttt{Plant}, with \texttt{y} fed back to \texttt{LQG}.
+The \texttt{Mux} (large black bar) joins the six logging inputs and goes to \texttt{dados}; the \texttt{Scope} shows $r$, $y$ and $u$.}
+\label{fig:top}
+\end{figure}
+\input{l10_top.tex}
+
+\end{document}

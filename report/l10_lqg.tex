@@ -1,0 +1,24 @@
+% Generated from l10_rt.slx (R2026a). Do not edit by hand.
+{\small
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+Block name & Library Browser path & Parameters \\
+\midrule
+\texttt{r} & Simulink > Sources > In1 & \texttt{Port} = \texttt{1};  \\
+\texttt{y} & Simulink > Sources > In1 & \texttt{Port} = \texttt{2};  \\
+\texttt{u} & Simulink > Sinks > Out1 & \texttt{Port} = \texttt{1};  \\
+\texttt{xh} & Simulink > Sinks > Out1 & \texttt{Port} = \texttt{2};  \\
+\texttt{Nbar} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{Nbar};  \\
+\texttt{Sum1} & Simulink > Math Operations > Sum & \texttt{Inputs} = \texttt{+-};  \\
+\texttt{B} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{B}; \texttt{Multiplication} = \texttt{Matrix(K*u)};  \\
+\texttt{Sum2} & Simulink > Math Operations > Sum & \texttt{Inputs} = \texttt{++};  \\
+\texttt{z} & Simulink > Discrete > Unit Delay & \texttt{InitialCondition} = \texttt{zeros(size(A,1),1)}; \texttt{SampleTime} = \texttt{Ts};  \\
+\texttt{A} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{A}; \texttt{Multiplication} = \texttt{Matrix(K*u)};  \\
+\texttt{C} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{C}; \texttt{Multiplication} = \texttt{Matrix(K*u)};  \\
+\texttt{Sum3} & Simulink > Math Operations > Sum & \texttt{Inputs} = \texttt{+-};  \\
+\texttt{M} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{M}; \texttt{Multiplication} = \texttt{Matrix(K*u)};  \\
+\texttt{Sum4} & Simulink > Math Operations > Sum & \texttt{Inputs} = \texttt{++};  \\
+\texttt{K} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{K}; \texttt{Multiplication} = \texttt{Matrix(K*u)};  \\
+\bottomrule
+\end{tabular}
+}

@@ -1,0 +1,15 @@
+% Generated from l10_rt.slx (R2026a). Do not edit by hand.
+{\small
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+Block name & Library Browser path & Parameters \\
+\midrule
+\texttt{Reference} & Simulink > Sources > Signal Generator & \texttt{WaveForm} = \texttt{square}; \texttt{Amplitude} = \texttt{r\_amp}; \texttt{Frequency} = \texttt{r\_freq}; \texttt{Units} = \texttt{Hertz};  \\
+\texttt{LQG} & Simulink > Ports \& Subsystems > Subsystem & -- \\
+\texttt{Plant} & Simulink > Ports \& Subsystems > Subsystem & -- \\
+\texttt{Mux} & Simulink > Signal Routing > Mux & \texttt{Inputs} = \texttt{[1 1 1 1 1 5]};  \\
+\texttt{dados} & Simulink > Sinks > To Workspace & \texttt{VariableName} = \texttt{dados}; \texttt{SaveFormat} = \texttt{Structure With Time}; \texttt{SampleTime} = \texttt{Ts};  \\
+\texttt{Scope} & Simulink > Sinks > Scope & \texttt{NumInputPorts} = \texttt{3};  \\
+\bottomrule
+\end{tabular}
+}

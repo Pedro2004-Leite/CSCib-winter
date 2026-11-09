@@ -2,7 +2,7 @@
 % Carrega o modelo (L7), o ganho LQ (L8) e calcula o ganho de Kalman (L9),
 % deixando no workspace tudo o que os blocos Gain, Unit Delay e Step usam.
 % Corre-se antes de abrir o diagrama. Requer l8_lq.m ja corrido.
-% Guarda tudo em ../models/lqg.mat.
+% Guarda tudo em parametros_lqg.mat, na mesma pasta deste script (o l10_run.m le-o dai).
 
 F = load('../models/final.mat');
 A = F.A; B = F.B; C = F.C; D = F.D; Ts = F.Ts;
@@ -22,11 +22,13 @@ M = dlqe(A, eye(n), C, Qw, Rv);   % ganho do observador corrente (n x 1)
 Kp = -32.99;                 % potenciometro (identificacao.m)
 Ke = 3.9675;                 % extensometro (calibra_ke.txt)
 zona_morta = 0.22;           % [V], medida no L4
-sat = 1;                     % saturacao do comando [V], a subir com cuidado
 r_amp = 5;                   % amplitude da referencia [graus]
+r_freq = 0.2;                % frequencia da onda quadrada de referencia [Hz]
+T_stop = 20;                 % duracao do ensaio [s]
+af = 0.8;                    % polo do passa-baixo da saida (identificacao.m)
 
-save('../models/lqg.mat', 'A', 'B', 'C', 'D', 'Ts', 'K', 'M', 'Nbar', 'Nx', 'Nu', ...
-    'Qw', 'Rv', 'Kp', 'Ke', 'zona_morta', 'sat', 'r_amp')
+save(fullfile(fileparts(mfilename('fullpath')), 'parametros_lqg.mat'), 'A', 'B', 'C', 'D', 'Ts', 'K', 'M', 'Nbar', 'Nx', 'Nu', ...
+    'Qw', 'Rv', 'Kp', 'Ke', 'zona_morta', 'r_amp', 'r_freq', 'T_stop', 'af')
 
 % Verificacoes de dimensao: o Simulink falha em silencio se estas estiverem erradas
 assert(isequal(size(A), [n n]) && isequal(size(B), [n 1]) && isequal(size(C), [1 n]))

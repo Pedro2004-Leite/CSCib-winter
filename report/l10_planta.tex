@@ -1,0 +1,25 @@
+% Generated from l10_rt.slx (R2026a). Do not edit by hand.
+{\small
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+Block name & Library Browser path & Parameters \\
+\midrule
+\texttt{u} & Simulink > Sources > In1 & \texttt{Port} = \texttt{1};  \\
+\texttt{y} & Simulink > Sinks > Out1 & \texttt{Port} = \texttt{1};  \\
+\texttt{thetae} & Simulink > Sinks > Out1 & \texttt{Port} = \texttt{2};  \\
+\texttt{alphae} & Simulink > Sinks > Out1 & \texttt{Port} = \texttt{3};  \\
+\texttt{DA motor} & Simulink Desktop Real-Time > Analog Output & \texttt{DrvName} = \texttt{National\_Instruments/PCI-6221}; \texttt{Channels} = \texttt{1}; \texttt{SampleTime} = \texttt{Ts}; \texttt{InitialValue} = \texttt{0}; \texttt{FinalValue} = \texttt{0};  \\
+\texttt{AD potentiometer} & Simulink Desktop Real-Time > Analog Input & \texttt{DrvName} = \texttt{National\_Instruments/PCI-6221}; \texttt{Channels} = \texttt{1}; \texttt{SampleTime} = \texttt{Ts};  \\
+\texttt{AD strain gauge} & Simulink Desktop Real-Time > Analog Input & \texttt{DrvName} = \texttt{National\_Instruments/PCI-6221}; \texttt{Channels} = \texttt{2}; \texttt{SampleTime} = \texttt{Ts};  \\
+\texttt{Kp} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{Kp};  \\
+\texttt{Ke} & Simulink > Math Operations > Gain & \texttt{Gain} = \texttt{Ke};  \\
+\texttt{Sum} & Simulink > Math Operations > Sum & \texttt{Inputs} = \texttt{++};  \\
+\texttt{y0} & Simulink > Discrete > Unit Delay & \texttt{InitialCondition} = \texttt{0}; \texttt{SampleTime} = \texttt{Ts};  \\
+\texttt{one} & Simulink > Sources > Constant & \texttt{Value} = \texttt{1}; \texttt{SampleTime} = \texttt{Ts};  \\
+\texttt{first} & Simulink > Discrete > Unit Delay & \texttt{InitialCondition} = \texttt{0}; \texttt{SampleTime} = \texttt{Ts};  \\
+\texttt{Sw} & Simulink > Signal Routing > Switch & \texttt{Criteria} = \texttt{u2 >= Threshold}; \texttt{Threshold} = \texttt{0.5};  \\
+\texttt{Diff} & Simulink > Math Operations > Sum & \texttt{Inputs} = \texttt{+-};  \\
+\texttt{Low-pass} & Simulink > Discrete > Discrete Transfer Fcn & \texttt{Numerator} = \texttt{(1-af)*[1 0]}; \texttt{Denominator} = \texttt{[1 -af]}; \texttt{SampleTime} = \texttt{Ts};  \\
+\bottomrule
+\end{tabular}
+}
