@@ -4,7 +4,7 @@
 % assenta em patamares. Para cada patamar calcula-se a tensao media e o
 % angulo de deflexao da ponta; Ke e o declive da reta que passa pela origem
 % e melhor ajusta os pontos (minimos quadrados).
-% Grava a figura em ../report/Figs (q2_ke) e os resultados em results/calibra_ke.txt.
+% Grava as figuras em ../results/figuras_q2 (q2_ke_tempo, q2_ke_ajuste) e os resultados em results/calibra_ke.txt.
 
 ficheiro = '../data/input_strain.mat';
 L = 0.42;                       % comprimento da barra, medido [m]
@@ -61,34 +61,61 @@ fprintf(fid, '  ranhura   tensao [V]   angulo [graus]   residuo [graus]\n');
 fprintf(fid, '  %5d     %8.3f     %8.2f        %8.2f\n', [ranhuras v_med alfa res]');
 fclose(fid);
 
-%% Figura (estilo IEEE, ver ieee_figura.m e ieee_guarda.m)
-cAzul = [0 0.45 0.70];
-cVerm = [0.84 0.37 0];
-cCinza = [0.4 0.4 0.4];
-LW = 1.25;
+%% Figuras (aspeto por omissao do MATLAB, como figuras_q2.m)
+% Duas figuras para subfiguras lado a lado no relatorio (0.59 e 0.39 da largura
+% do texto, 6.27 in), letra Arial a 10 pt. Grava em ../results/figuras_q2
+% (q2_ke_tempo e q2_ke_ajuste, PDF e PNG); requer a letra Arial.
+ALT = 2.5; TAM = 10; LETRA = 'Arial';
+cores = get(groot, 'DefaultAxesColorOrder');
+azul = cores(1, :);
+laranja = cores(2, :);
+pasta = fullfile('..', 'results', 'figuras_q2');
+if ~exist(pasta, 'dir'), mkdir(pasta); end
 
-fig = ieee_figura('pagina', 3.0);
-tl = tiledlayout(1, 5, 'TileSpacing', 'compact', 'Padding', 'compact');
-
-% (a) Tensao no tempo, com os patamares usados a vermelho e a ranhura de cada um
-nexttile(tl, 1, [1 3]), hold on
-plot(t, v, '-', 'Color', cAzul, 'LineWidth', 0.75)
+% Tensao no tempo, com os patamares usados e a ranhura de cada um por cima
+[fig, ax] = figura_ke(0.59*6.27, ALT, LETRA, TAM);
+h1 = plot(ax, t, v, '-', 'Color', azul, 'LineWidth', 0.75);
 for i = 1:n
-    plot(t(ini(i):fim(i)), v(ini(i):fim(i)), '-', 'Color', cVerm, 'LineWidth', 2)
-    text(mean(t([ini(i) fim(i)])), v_med(i) + 0.28 - 0.56*(ranhuras(i) < 0), ...
-        sprintf('%d', ranhuras(i)), 'HorizontalAlignment', 'center')
+    h2 = plot(ax, t(ini(i):fim(i)), v(ini(i):fim(i)), '-', 'Color', laranja, 'LineWidth', 2);
+    text(ax, mean(t([ini(i) fim(i)])), v_med(i) + 0.3, sprintf('%d', ranhuras(i)), ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+        'FontName', LETRA, 'FontSize', TAM - 1, 'Interpreter', 'none');
 end
-xlabel('Time (s)'), ylabel('Strain-gage voltage αₑ (V)'), grid on
-xlim([0 t(end)]), ylim([-2.4 2.4])
-text(0.01, 0.94, '(a)', 'Units', 'normalized')
-text(0.99, 0.94, 'numbers: comb slot', 'Units', 'normalized', 'HorizontalAlignment', 'right')
+xlim(ax, [0 t(end)]); ylim(ax, [-2.5 2.5]);
+xlabel(ax, 'Time [s]'); ylabel(ax, 'Voltage αₑ [V]');
+legend(ax, [h1 h2], {'Strain gage', 'Plateaus used'}, 'Location', 'southwest', ...
+    'FontName', LETRA, 'FontSize', TAM);
+guardar_ke(fig, fullfile(pasta, 'q2_ke_tempo'));
 
-% (b) Pontos medidos e reta ajustada
-nexttile(tl, 4, [1 2]), hold on
-vv = [min(v_med) max(v_med)]*1.1;
-plot(vv, Ke*vv, '-', 'Color', cCinza, 'LineWidth', 1)
-plot(v_med, alfa, 'o', 'Color', cAzul, 'MarkerFaceColor', cAzul, 'MarkerSize', 5)
-xlabel('Mean voltage αₑ (V)'), ylabel('Deflection angle α (deg)'), grid on
-text(0.96, 0.1, sprintf('Kₑ = %.2f deg/V', Ke), 'Units', 'normalized', 'HorizontalAlignment', 'right', 'Color', cCinza)
-text(0.04, 0.94, '(b)', 'Units', 'normalized')
-ieee_guarda(fig, 'q2_ke')
+% Medias dos patamares e reta de minimos quadrados pela origem
+[fig, ax] = figura_ke(0.39*6.27, ALT, LETRA, TAM);
+vv = [-2 2];
+h1 = plot(ax, v_med, alfa, 'o', 'Color', azul, 'MarkerSize', 5);
+h2 = plot(ax, vv, Ke*vv, '-', 'Color', laranja, 'LineWidth', 1.5);
+xlim(ax, vv); ylim(ax, [-8 8]);
+set(ax, 'XTick', -2:1:2, 'YTick', -8:4:8);
+xlabel(ax, 'Mean voltage αₑ [V]'); ylabel(ax, 'Deflection α [°]');
+legend(ax, [h1 h2], {'Plateaus', sprintf('Kₑ = %.2f °/V', Ke)}, 'Location', 'southeast', ...
+    'FontName', LETRA, 'FontSize', TAM);
+guardar_ke(fig, fullfile(pasta, 'q2_ke_ajuste'));
+
+function [fig, ax] = figura_ke(larg, alt, letra, tam)
+% Figura com o tamanho final e eixos por omissao do MATLAB (caixa, grelha
+% cinzenta clara), so com letra e tamanho alterados
+fig = figure('Visible', 'off', 'Units', 'inches', 'Position', [1 1 larg alt], ...
+    'Color', 'w', 'UserData', [larg alt]);
+tl = tiledlayout(fig, 1, 1, 'Padding', 'tight');
+ax = nexttile(tl);
+set(ax, 'FontName', letra, 'FontSize', tam, 'LabelFontSizeMultiplier', 1, ...
+    'Box', 'on', 'XGrid', 'on', 'YGrid', 'on', 'TickLabelInterpreter', 'none');
+hold(ax, 'on');
+end
+
+function guardar_ke(fig, nome)
+dim = get(fig, 'UserData');
+set(fig, 'Units', 'inches', 'Position', [1 1 dim]);
+exportgraphics(fig, [nome '.pdf'], 'ContentType', 'vector', 'Padding', 'figure');
+set(fig, 'Units', 'inches', 'Position', [1 1 dim]);
+exportgraphics(fig, [nome '.png'], 'Resolution', 600, 'Padding', 'figure');
+close(fig);
+end
